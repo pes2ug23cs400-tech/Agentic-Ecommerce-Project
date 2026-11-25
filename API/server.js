@@ -1,71 +1,28 @@
-import express from "express";
-import mongoose from "mongoose";
-import bodyParser from "express";
-import userRoutes  from "./Routes/user.js";
-import core from "cors";
-import productRoutes from "./Routes/product.js";
-import cartRoutes from "./Routes/cart.js"
-import addressRoutes from "./Routes/address.js"
-import paymentRoutes from "./Routes/payment.js"
-import dotenv from "dotenv";
+import { createApp } from "./src/app.js";
+import { connectDB, disconnectDB } from "./src/config/db.js";
+import { env } from "./src/config/env.js";
+import { logger } from "./src/config/logger.js";
 
-dotenv.config();
+// Connect first, then listen (v1 started accepting requests before the DB was ready).
+await connectDB();
+const server = createApp().listen(env.PORT, () => logger.info(`API listening on :${env.PORT} (${env.NODE_ENV})`));
 
-const app = express();
-
-app.use(core({
-  origin: "https://mern-ecommerce-one-puce.vercel.app",
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
-
-// app.use(core());
-app.use(bodyParser.json());
-
-
-//home testing route
-app.get("/",(req,res)=>
-    res.json({message:"This is home page"})
-)
-
-//user router
-app.use('/api/user',userRoutes);
-
-//product router
-app.use('/api/product',productRoutes);
-
-//cart router
-app.use('/api/cart',cartRoutes);
-
-//address router
-app.use('/api/address',addressRoutes);
-
-//payment router
-app.use('/api/payment',paymentRoutes);
-
-
-
-
-
-// const PORT = 5000;
-// mongoose.connect("mongodb://localhost:27017/Ecoomrce", {
-//   useNewUrlParser: true,
-//   useUnifiedTopology: true
-// }).then(() => console.log("Connected to DB")).catch((error) => console.log(error));
-
-// app.listen( PORT,() => console.log(`Server running on port ${PORT}`));
-
-
-// Access environment variables
-const PORT = process.env.PORT || 5000;
-const MONGODB_URI = process.env.MONGODB_URI;
-
-mongoose.connect(MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
-.then(() => console.log("Connected to DB"))
-.catch((error) => console.error("DB connection error:", error));
-
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+let closing = false;
+async function shutdown(signal) {
+  if (closing) return;
+  closing = true;
+  logger.info(`${signal} received, shutting down`);
+  const force = setTimeout(() => process.exit(1), 10_000).unref();
+  server.close(async () => {
+    await disconnectDB();
+    clearTimeout(force);
+    process.exit(0);
+  });
+}
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("unhandledRejection", (err) => logger.error({ err }, "Unhandled promise rejection"));
+process.on("uncaughtException", (err) => {
+  logger.fatal({ err }, "Uncaught exception");
+  process.exit(1);
+});

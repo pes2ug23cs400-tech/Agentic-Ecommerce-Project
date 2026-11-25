@@ -1,0 +1,49 @@
+import { api } from "./client.js";
+
+const d = (p) => p.then((r) => r.data);
+
+export const userApi = {
+  register: (body) => d(api.post("/user/register", body)),
+  login: (body) => d(api.post("/user/login", body)),
+  logout: () => d(api.post("/user/logout")),
+  profile: () => d(api.get("/user/profile")),
+  update: (body) => d(api.put("/user/profile", body)),
+  remove: (password) => d(api.delete("/user/profile", { data: { password } })),
+  adminList: (params) => d(api.get("/user/all", { params })),
+  adminUpdate: (id, body) => d(api.put(`/user/${id}`, body)),
+  adminDelete: (id) => d(api.delete(`/user/${id}`)),
+};
+
+export const productApi = {
+  list: (params) => d(api.get("/product/all", { params })),
+  categories: () => d(api.get("/product/categories")),
+  get: (id) => d(api.get(`/product/${id}`)),
+  adminList: (params) => d(api.get("/product/admin/all", { params })),
+  add: (body) => d(api.post("/product/add", body)),
+  update: (id, body) => d(api.put(`/product/${id}`, body)),
+  remove: (id) => d(api.delete(`/product/${id}`)),
+};
+
+export const cartApi = {
+  get: () => d(api.get("/cart/user")),
+  add: (productId, qty = 1) => d(api.post("/cart/add", { productId, qty })),
+  decrease: (productId, qty = 1) => d(api.post("/cart/decrease-qty", { productId, qty })),
+  remove: (productId) => d(api.delete(`/cart/remove/${productId}`)),
+  clear: () => d(api.delete("/cart/clear")),
+};
+
+export const addressApi = {
+  list: () => d(api.get("/address/get")),
+  add: (body) => d(api.post("/address/add", body)),
+  update: (id, body) => d(api.put(`/address/${id}`, body)),
+  remove: (id) => d(api.delete(`/address/${id}`)),
+};
+
+export const orderApi = {
+  checkout: (addressId) => d(api.post("/payment/checkout", { addressId })),
+  verify: (body) => d(api.post("/payment/verify-payment", body)),
+  mine: (params) => d(api.get("/payment/userorder", { params })),
+  get: (id) => d(api.get(`/payment/order/${id}`)),
+  adminList: (params) => d(api.get("/payment/orders", { params })),
+  adminUpdate: (id, status) => d(api.put(`/payment/orders/${id}`, { status })),
+};
