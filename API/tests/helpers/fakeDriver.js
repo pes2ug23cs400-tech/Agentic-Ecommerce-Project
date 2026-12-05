@@ -14,7 +14,8 @@ const isOid = (v) => v && typeof v === "object" && v._bsontype === "ObjectId";
 const norm = (v) => {
   if (isOid(v)) return `oid:${v.toHexString()}`;
   if (v instanceof Date || v instanceof RegExp || v === null || typeof v !== "object") return v;
-  if (Array.isArray(v)) return v.map(norm);
+  if (Array.isArray(v)) return Array.from(v, (x) => norm(x?.toObject ? x.toObject() : x)); // Mongoose arrays override map()
+  if (typeof v.toObject === "function") v = v.toObject(); // cast subdocuments inside $push/$set
   const out = {};
   for (const [k, x] of Object.entries(v)) if (x !== undefined) out[k] = norm(x);
   return out;

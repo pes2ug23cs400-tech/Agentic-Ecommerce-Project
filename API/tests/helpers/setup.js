@@ -13,3 +13,5 @@ process.env.AI_ASSISTANT_ENABLED = "true";
 process.env.GEMINI_API_KEY = "test-gemini-key-do-not-leak-123";
 process.env.GEMINI_MODEL = "gemini-test-model";
 process.env.AI_MAX_INPUT_CHARS = "3000";
+process.env.AI_DAILY_MESSAGE_LIMIT = "6";
+process.env.AI_RATE_PER_10_MIN = "1000";

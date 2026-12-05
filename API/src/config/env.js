@@ -38,6 +38,13 @@ const schema = z
     GEMINI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(8192).default(1024),
     GEMINI_TEMPERATURE: z.coerce.number().min(0).max(1).default(0.2),
     AI_MAX_INPUT_CHARS: z.coerce.number().int().min(1000).max(100000).default(12000),
+    AI_MAX_STEPS: z.coerce.number().int().min(1).max(10).default(6),
+    AI_MAX_TOOL_CALLS: z.coerce.number().int().min(1).max(20).default(8),
+    AI_TOTAL_TIMEOUT_MS: z.coerce.number().int().min(2000).max(120000).default(30000),
+    AI_RATE_PER_10_MIN: z.coerce.number().int().min(1).max(1000).default(20),
+    AI_DAILY_MESSAGE_LIMIT: z.coerce.number().int().min(1).max(10000).default(60),
+    AI_ACTION_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(5),
+    AI_CONVERSATION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   })
   .superRefine((v, ctx) => {
     if (v.AI_ASSISTANT_ENABLED === "true" && !v.GEMINI_API_KEY)
@@ -78,6 +85,13 @@ export const env = Object.freeze({
     maxOutputTokens: e.GEMINI_MAX_OUTPUT_TOKENS,
     temperature: e.GEMINI_TEMPERATURE,
     maxInputChars: e.AI_MAX_INPUT_CHARS,
+    maxSteps: e.AI_MAX_STEPS,
+    maxToolCalls: e.AI_MAX_TOOL_CALLS,
+    totalTimeoutMs: e.AI_TOTAL_TIMEOUT_MS,
+    ratePer10Min: e.AI_RATE_PER_10_MIN,
+    dailyLimit: e.AI_DAILY_MESSAGE_LIMIT,
+    actionTtlMinutes: e.AI_ACTION_TTL_MINUTES,
+    conversationDays: e.AI_CONVERSATION_DAYS,
   },
   cookie: {
     secure: isProd,
