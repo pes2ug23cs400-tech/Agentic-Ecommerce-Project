@@ -19,3 +19,7 @@ services:
       - { key: RAZORPAY_KEY_ID, sync: false }
       - { key: RAZORPAY_KEY_SECRET, sync: false }
       - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
+      # AI shopping assistant (off by default; enable only after `npm run ai:check` passes)
+      - { key: AI_ASSISTANT_ENABLED, value: "false" }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: GEMINI_MODEL, value: gemini-2.5-flash }

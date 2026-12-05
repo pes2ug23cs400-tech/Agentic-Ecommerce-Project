@@ -40,7 +40,10 @@ export function errorHandler(err, req, res, _next) {
     status = 403;
   }
 
-  if (status >= 500) {
+  if (status >= 500 && err.expose === true) {
+    // Operational, user-safe errors (e.g. the AI service is down): keep message + code, log as a warning.
+    logger.warn({ code, reqId: req.id, path: req.path, cause: err.cause?.message }, message);
+  } else if (status >= 500) {
     logger.error({ err, reqId: req.id, path: req.path }, "Unhandled error");
     if (env.isProd) message = "Something went wrong";
     code = undefined;

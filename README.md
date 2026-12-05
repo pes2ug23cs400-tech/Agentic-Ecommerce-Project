@@ -48,6 +48,20 @@ Client: `VITE_API_URL` (e.g. `https://your-api.onrender.com/api`).
 
 > **Cookies across domains.** The refresh token is an httpOnly cookie. With the API and client on different registrable domains (onrender.com vs vercel.app) the cookie is "third-party" and some browsers (Safari, Chrome with tracking protection) may block it, so users would need to log in again after a reload. For a robust setup serve both from one site (e.g. `shop.example.com` and `api.example.com`) – the API then sets `SameSite=None; Secure` automatically in production, and it works the same.
 
+## AI shopping assistant (in progress)
+Built stage by stage on branch `ai-assistant`. **Stage 2 (done): Gemini integration** – a server-only Gemini service with timeouts, bounded retries, input-size limits and safe error mapping, plus `GET /api/assistant/status`. The tools, agent loop and chat UI arrive in later stages.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `AI_ASSISTANT_ENABLED` | `false` | Master kill switch. `GEMINI_API_KEY` is required when `true` |
+| `GEMINI_API_KEY` | – | From Google AI Studio. **Server only**, never in the React client |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Confirm with `npm run ai:check` (model names change over time) |
+| `GEMINI_TIMEOUT_MS` / `GEMINI_MAX_RETRIES` | `20000` / `1` | Per-call timeout; retries only for 429, 5xx, timeouts, network errors |
+| `GEMINI_MAX_OUTPUT_TOKENS` / `GEMINI_TEMPERATURE` | `1024` / `0.2` | Cost and consistency controls |
+| `AI_MAX_INPUT_CHARS` | `12000` | Conversation history budget sent to Gemini |
+
+Check your setup (key, model name, network, one basic conversation): `cd API && npm run ai:check`.
+
 ## Migrating existing v1 data
 ```bash
 cd API

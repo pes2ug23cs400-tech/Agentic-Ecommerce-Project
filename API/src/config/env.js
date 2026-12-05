@@ -28,8 +28,20 @@ const schema = z
 
     // Transactions need a replica set (MongoDB Atlas always is one).
     USE_TRANSACTIONS: z.enum(["true", "false"]).optional(),
+
+    // AI shopping assistant (Gemini). The key stays on the server; the feature is off unless enabled.
+    AI_ASSISTANT_ENABLED: z.enum(["true", "false"]).default("false"),
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    GEMINI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+    GEMINI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(20000),
+    GEMINI_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(1),
+    GEMINI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(8192).default(1024),
+    GEMINI_TEMPERATURE: z.coerce.number().min(0).max(1).default(0.2),
+    AI_MAX_INPUT_CHARS: z.coerce.number().int().min(1000).max(100000).default(12000),
   })
   .superRefine((v, ctx) => {
+    if (v.AI_ASSISTANT_ENABLED === "true" && !v.GEMINI_API_KEY)
+      ctx.addIssue({ code: "custom", path: ["GEMINI_API_KEY"], message: "required when AI_ASSISTANT_ENABLED=true" });
     if (v.NODE_ENV === "production") {
       if (!v.RAZORPAY_WEBHOOK_SECRET)
         ctx.addIssue({ code: "custom", path: ["RAZORPAY_WEBHOOK_SECRET"], message: "required in production" });
@@ -57,6 +69,16 @@ export const env = Object.freeze({
   isTest: e.NODE_ENV === "test",
   corsOrigins: e.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean),
   useTransactions: e.USE_TRANSACTIONS ? e.USE_TRANSACTIONS === "true" : isProd,
+  ai: {
+    enabled: e.AI_ASSISTANT_ENABLED === "true",
+    apiKey: e.GEMINI_API_KEY,
+    model: e.GEMINI_MODEL,
+    timeoutMs: e.GEMINI_TIMEOUT_MS,
+    maxRetries: e.GEMINI_MAX_RETRIES,
+    maxOutputTokens: e.GEMINI_MAX_OUTPUT_TOKENS,
+    temperature: e.GEMINI_TEMPERATURE,
+    maxInputChars: e.AI_MAX_INPUT_CHARS,
+  },
   cookie: {
     secure: isProd,
     // Frontend and API are on different sites in production (Vercel + Render) => SameSite=None; Secure.
