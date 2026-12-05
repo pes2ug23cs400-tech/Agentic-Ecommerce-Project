@@ -23,3 +23,7 @@ services:
       - { key: AI_ASSISTANT_ENABLED, value: "false" }
       - { key: GEMINI_API_KEY, sync: false }
       - { key: GEMINI_MODEL, value: gemini-2.5-flash }
+      - { key: AI_DAILY_MESSAGE_LIMIT, value: "60" }
+      - { key: AI_RATE_PER_10_MIN, value: "20" }
+      - { key: AI_MAX_STEPS, value: "6" }
+      - { key: AI_MAX_TOOL_CALLS, value: "8" }

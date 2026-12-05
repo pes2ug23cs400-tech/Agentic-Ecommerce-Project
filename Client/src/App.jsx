@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar.jsx";
 import Spinner from "./components/Spinner.jsx";
 import { AdminRoute, ProtectedRoute } from "./components/guards.jsx";
 import Home from "./pages/Home.jsx";
+import AssistantWidget from "./components/assistant/AssistantWidget.jsx";
 
 const ProductDetail = lazy(() => import("./pages/ProductDetail.jsx"));
 const Login = lazy(() => import("./pages/Login.jsx"));
@@ -51,6 +52,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
+      <AssistantWidget />
       <ToastContainer position="top-right" autoClose={2500} theme="dark" newestOnTop />
     </>
   );

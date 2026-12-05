@@ -23,7 +23,15 @@ function usePaged(fetcher, extra = {}) {
   return { page, setPage, search, setSearch: (v) => { setPage(1); setSearch(v); }, data, load };
 }
 
-const EMPTY_PRODUCT = { title: "", description: "", price: "", category: "", qty: "", imgSrc: "" };
+const EMPTY_PRODUCT = { title: "", description: "", price: "", category: "", qty: "", imgSrc: "", specs: "" };
+
+/** "Key: Value" per line -> [{key, value}] (used by the AI assistant's product comparison). */
+// eslint-disable-next-line react-refresh/only-export-components
+export const parseSpecs = (text = "") =>
+  String(text).split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+    const i = l.indexOf(":");
+    return i > 0 ? { key: l.slice(0, i).trim(), value: l.slice(i + 1).trim() } : null;
+  }).filter((x) => x && x.key && x.value).slice(0, 20);
 
 function Products() {
   const { page, setPage, search, setSearch, data, load } = usePaged(productApi.adminList);
@@ -36,7 +44,7 @@ function Products() {
     e.preventDefault();
     setBusy(true);
     try {
-      const body = { ...form, price: Number(form.price), qty: Number(form.qty) };
+      const body = { ...form, price: Number(form.price), qty: Number(form.qty), specs: parseSpecs(form.specs) };
       if (editing) await productApi.update(editing, body); else await productApi.add(body);
       toast.success(editing ? "Product updated" : "Product added");
       setForm(EMPTY_PRODUCT);
@@ -50,7 +58,7 @@ function Products() {
   };
   const edit = (p) => {
     setEditing(p._id);
-    setForm({ title: p.title, description: p.description, price: p.price, category: p.category, qty: p.qty, imgSrc: p.imgSrc });
+    setForm({ title: p.title, description: p.description, price: p.price, category: p.category, qty: p.qty, imgSrc: p.imgSrc, specs: (p.specs ?? []).map((x) => `${x.key}: ${x.value}`).join("\n") });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const toggle = async (p) => {
@@ -71,6 +79,7 @@ function Products() {
         <div className="col-md-4"><label htmlFor="pf-price" className="form-label">Price (₹)</label><input id="pf-price" type="number" min="0" step="0.01" className="form-control" required value={form.price} onChange={set("price")} /></div>
         <div className="col-md-4"><label htmlFor="pf-qty" className="form-label">Stock</label><input id="pf-qty" type="number" min="0" step="1" className="form-control" required value={form.qty} onChange={set("qty")} /></div>
         <div className="col-12"><label htmlFor="pf-desc" className="form-label">Description</label><textarea id="pf-desc" rows={2} className="form-control" required value={form.description} onChange={set("description")} /></div>
+        <div className="col-12"><label htmlFor="pf-specs" className="form-label">Specifications <span className="text-secondary">(optional, one “Key: Value” per line, e.g. “RAM: 8 GB”)</span></label><textarea id="pf-specs" rows={3} className="form-control" value={form.specs} onChange={set("specs")} /></div>
         <div className="col-12 d-flex gap-2">
           <button className="btn btn-warning" disabled={busy}>{editing ? "Save changes" : "Add product"}</button>
           {editing && <button type="button" className="btn btn-outline-light" onClick={() => { setEditing(null); setForm(EMPTY_PRODUCT); }}>Cancel</button>}

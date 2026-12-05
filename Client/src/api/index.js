@@ -47,3 +47,12 @@ export const orderApi = {
   adminList: (params) => d(api.get("/payment/orders", { params })),
   adminUpdate: (id, status) => d(api.put(`/payment/orders/${id}`, { status })),
 };
+
+export const assistantApi = {
+  status: () => d(api.get("/assistant/status")),
+  chat: (message, conversationId) => d(api.post("/assistant/chat", { message, ...(conversationId ? { conversationId } : {}) }, { timeout: 45000 })),
+  confirm: (conversationId, actionId, decision) => d(api.post("/assistant/confirm", { conversationId, actionId, decision })),
+  conversations: (params) => d(api.get("/assistant/conversations", { params })),
+  conversation: (id) => d(api.get(`/assistant/conversations/${id}`)),
+  remove: (id) => d(api.delete(`/assistant/conversations/${id}`)),
+};
