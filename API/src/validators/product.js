@@ -8,6 +8,10 @@ const url = z
   .url("Image must be a valid URL")
   .refine((u) => /^https?:\/\//i.test(u), "Image URL must start with http(s)://");
 
+const specs = z
+  .array(z.object({ key: z.string().trim().min(1).max(40), value: z.string().trim().min(1).max(200) }))
+  .max(20, "At most 20 specifications");
+
 export const productBody = z.object({
   title: z.string().trim().min(2).max(120),
   description: z.string().trim().min(5, "Description is too short").max(2000),
@@ -15,6 +19,7 @@ export const productBody = z.object({
   category: z.string().trim().min(2).max(40),
   qty: z.coerce.number().int("Stock must be a whole number").min(0),
   imgSrc: url,
+  specs: specs.optional(),
 });
 export const productUpdateBody = productBody
   .partial()

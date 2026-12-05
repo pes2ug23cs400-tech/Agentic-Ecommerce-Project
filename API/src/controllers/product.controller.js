@@ -3,46 +3,21 @@ import { notFound } from "../utils/AppError.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { pageMeta, pageParams } from "../utils/pagination.js";
 
-const SORTS = { newest: { createdAt: -1, _id: -1 }, price_asc: { price: 1, _id: 1 }, price_desc: { price: -1, _id: 1 } };
-const ci = (s) => new RegExp(`^${escapeRegex(s)}$`, "i");
+import { getActiveProduct, listCategories as categoriesOf, searchProducts } from "../services/product.service.js";
 
 export const listProducts = async (req, res) => {
-  const { search, category, minPrice, maxPrice, inStock, sort, ...paging } = req.valid.query;
-  const { page, limit, skip } = pageParams(paging, 60);
-
-  const filter = { isActive: { $ne: false } };
-  if (category) filter.category = ci(category);
-  if (search) {
-    const rx = new RegExp(escapeRegex(search), "i");
-    filter.$or = [{ title: rx }, { description: rx }];
-  }
-  if (minPrice != null || maxPrice != null) {
-    filter.price = {};
-    if (minPrice != null) filter.price.$gte = minPrice;
-    if (maxPrice != null) filter.price.$lte = maxPrice;
-  }
-  if (inStock) filter.qty = { $gt: 0 };
-
-  const [products, total] = await Promise.all([
-    Product.find(filter).sort(SORTS[sort]).skip(skip).limit(limit),
-    Product.countDocuments(filter),
-  ]);
+  const result = await searchProducts({ ...req.valid.query, maxLimit: 60 });
   res.set("Cache-Control", "public, max-age=30");
-  res.json({ success: true, products, ...pageMeta(page, limit, total) });
+  res.json({ success: true, ...result });
 };
 
 export const listCategories = async (_req, res) => {
-  const all = await Product.distinct("category", { isActive: { $ne: false } });
-  const seen = new Map();
-  for (const c of all) if (!seen.has(c.toLowerCase())) seen.set(c.toLowerCase(), c);
   res.set("Cache-Control", "public, max-age=60");
-  res.json({ success: true, categories: [...seen.values()].sort((a, b) => a.localeCompare(b)) });
+  res.json({ success: true, categories: await categoriesOf() });
 };
 
 export const getProductById = async (req, res) => {
-  const product = await Product.findById(req.valid.params.id);
-  if (!product || product.isActive === false) throw notFound("Product not found");
-  res.json({ success: true, product });
+  res.json({ success: true, product: await getActiveProduct(req.valid.params.id) });
 };
 
 // ---- admin ----

@@ -1,4 +1,5 @@
 import { env } from "../config/env.js";
+import { findUserOrder, listUserOrders } from "../services/order.service.js";
 import { logger } from "../config/logger.js";
 import { Order } from "../models/Order.js";
 import {
@@ -98,17 +99,11 @@ export const webhook = async (req, res) => {
 };
 
 export const userOrder = async (req, res) => {
-  const { page, limit, skip } = pageParams(req.valid.query, 50);
-  const filter = { user: req.user._id, status: { $ne: "created" } };
-  const [orders, total] = await Promise.all([
-    Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
-    Order.countDocuments(filter),
-  ]);
-  res.json({ success: true, orders, ...pageMeta(page, limit, total) });
+  res.json({ success: true, ...(await listUserOrders(req.user._id, req.valid.query)) });
 };
 
 export const getOrder = async (req, res) => {
-  const order = await Order.findOne({ _id: req.valid.params.id, user: req.user._id });
+  const order = await findUserOrder(req.user._id, req.valid.params.id);
   if (!order) throw notFound("Order not found");
   res.json({ success: true, order });
 };

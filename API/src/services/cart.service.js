@@ -1,7 +1,9 @@
+import mongoose from "mongoose";
 import { Cart } from "../models/Cart.js";
 import { Product } from "../models/Product.js";
-import { AppError } from "../utils/AppError.js";
+import { AppError, notFound } from "../utils/AppError.js";
 import { toPaise } from "../utils/money.js";
+import { MAX_QTY_PER_ITEM } from "../validators/cart.js";
 
 /** Cart as the UI needs it: prices, titles and stock always come from the Product collection. */
 export async function getCartView(userId) {
@@ -50,4 +52,61 @@ export async function buildQuote(userId) {
   }
   const amountPaise = view.items.reduce((s, l) => s + toPaise(l.price) * l.qty, 0);
   return { lines: view.items, amountPaise };
+}
+
+function assertAddable(product, currentQty, qty) {
+  const next = currentQty + qty;
+  if (next > MAX_QTY_PER_ITEM) throw new AppError(400, `You can buy at most ${MAX_QTY_PER_ITEM} of one product`);
+  if (next > product.qty) {
+    throw new AppError(409, product.qty === 0 ? "This product is out of stock" : `Only ${product.qty} left in stock`, {
+      code: "INSUFFICIENT_STOCK",
+    });
+  }
+}
+
+const isWriteConflict = (e) =>
+  e instanceof mongoose.Error.VersionError || e instanceof mongoose.Error.DocumentNotFoundError || e?.code === 11000;
+
+/**
+ * Read-only check used before asking the customer to confirm an "add to cart" (nothing is written).
+ * Applies exactly the same rules as addItem.
+ */
+export async function checkAddable(userId, productId, qty) {
+  const product = await Product.findById(productId);
+  if (!product || product.isActive === false) throw notFound("Product not found");
+  const cart = await Cart.findOne({ userId });
+  const currentQty = cart?.items.find((i) => String(i.productId) === String(productId))?.qty ?? 0;
+  assertAddable(product, currentQty, qty);
+  return { product, currentQty };
+}
+
+/**
+ * Adds qty of a product to the customer's cart, enforcing stock and the per-item maximum.
+ * Safe under concurrent requests: every save is version-checked (cart.increment()) and a unique index guards
+ * cart creation, so conflicting writers retry instead of losing updates or duplicating lines.
+ * Shared by POST /cart/add and the AI assistant's confirmed addToCart.
+ */
+export async function addItem(userId, productId, qty) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const product = await Product.findById(productId);
+    if (!product || product.isActive === false) throw notFound("Product not found");
+
+    let cart = await Cart.findOne({ userId });
+    const line = cart?.items.find((i) => String(i.productId) === String(productId));
+    assertAddable(product, line?.qty ?? 0, qty);
+
+    if (!cart) cart = new Cart({ userId, items: [] });
+    else cart.increment(); // forces `__v` into the update filter: a concurrent writer makes this save fail
+    if (line) line.qty += qty;
+    else cart.items.push({ productId, qty });
+
+    try {
+      await cart.save();
+      return { created: !line, cart: await getCartView(userId) };
+    } catch (e) {
+      if (!isWriteConflict(e)) throw e;
+      await new Promise((r) => setTimeout(r, Math.floor(Math.random() * 15)));
+    }
+  }
+  throw new AppError(409, "Your cart is busy. Please try again.", { code: "CART_CONFLICT" });
 }
