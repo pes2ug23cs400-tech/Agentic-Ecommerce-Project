@@ -53,6 +53,9 @@ A Gemini function-calling agent inside the store: a floating **Ask AI** chat for
 
 Turn on: set `GEMINI_API_KEY` and `AI_ASSISTANT_ENABLED=true` on the API (Render), run `cd API && npm run ai:check`, redeploy API and Client together. Off by default; when off (or when Gemini is down) the shop works normally and the chat button is hidden.
 
+## Product Import Agent
+An admin-only agent (**Admin -> Import Agent**) that discovers products from an authorized source, cleans them with Gemini, validates and de-duplicates them, and imports them as *inactive, pending review* products you approve. Off by default (`PRODUCT_AGENT_ENABLED`). Details, API and setup: **[docs/PRODUCT_IMPORT_AGENT.md](docs/PRODUCT_IMPORT_AGENT.md)**.
+
 ## Migrating existing v1 data
 ```bash
 cd API
@@ -63,7 +66,7 @@ Take a backup/snapshot first. Existing bcrypt hashes keep working; users from v1
 
 ## Tests and checks
 ```bash
-cd API && npm test                 # 122 tests (57 shop + 65 AI): auth, refresh rotation, NoSQL injection, privilege escalation,
+cd API && npm test                 # 155 tests (57 shop + 65 AI + 33 import agent): auth, refresh rotation, NoSQL injection, privilege escalation,
                                    # catalog, cart pricing/stock, addresses, payments, webhook, refunds, HTTP hardening
 cd Client && npm run lint && npm run build
 ```

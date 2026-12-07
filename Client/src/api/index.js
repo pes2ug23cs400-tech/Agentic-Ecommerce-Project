@@ -56,3 +56,20 @@ export const assistantApi = {
   conversation: (id) => d(api.get(`/assistant/conversations/${id}`)),
   remove: (id) => d(api.delete(`/assistant/conversations/${id}`)),
 };
+
+export const agentApi = {
+  status: () => d(api.get("/admin/product-agent/status")),
+  start: (body) => d(api.post("/admin/product-agent/start", body)),
+  pause: () => d(api.post("/admin/product-agent/pause")),
+  resume: () => d(api.post("/admin/product-agent/resume")),
+  cancel: (id) => d(api.post(`/admin/product-agent/jobs/${id}/cancel`)),
+  history: (params) => d(api.get("/admin/product-agent/history", { params })),
+  items: (params) => d(api.get("/admin/product-agent/items", { params })),
+  errors: () => d(api.get("/admin/product-agent/errors")),
+  products: (params) => d(api.get("/admin/product-agent/products", { params })),
+  approve: (ids) => d(api.post("/admin/product-agent/approve", { ids })),
+  reject: (ids) => d(api.post("/admin/product-agent/reject", { ids })),
+  sourceCategories: () => d(api.get("/admin/product-agent/source-categories")),
+  settings: () => d(api.get("/admin/product-agent/settings")),
+  saveSettings: (body) => d(api.put("/admin/product-agent/settings", body)),
+};

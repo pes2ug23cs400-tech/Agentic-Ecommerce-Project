@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { errorMessage } from "../api/client.js";
 import { orderApi, productApi, userApi } from "../api/index.js";
+import ImportAgent from "../components/admin/ImportAgent.jsx";
 import Pagination from "../components/Pagination.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { dateTime, money, onImgError, STATUS_BADGE, STATUS_LABEL } from "../utils/format.js";
@@ -196,7 +197,7 @@ function Orders() {
   );
 }
 
-const TABS = { products: Products, users: Users, orders: Orders };
+const TABS = { products: Products, users: Users, orders: Orders, "import agent": ImportAgent };
 export default function Admin() {
   const [tab, setTab] = useState("products");
   const Panel = TABS[tab];
