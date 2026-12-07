@@ -20,6 +20,14 @@ const productSchema = new mongoose.Schema(
       default: undefined,
       validate: { validator: (v) => !v || v.length <= 20, message: "At most 20 specifications" },
     },
+    // Optional catalog fields (used by the Product Import Agent; existing products simply don't have them).
+    brand: { type: String, trim: true, maxlength: 60 },
+    tags: { type: [String], default: undefined },
+    sku: { type: String, trim: true, maxlength: 80 },
+    gtin: { type: String, trim: true, maxlength: 20 },
+    // Set only for imported products: "<source>:<sourceId>". Unique => the same external product can never be imported twice.
+    importKey: { type: String, trim: true, maxlength: 200 },
+    importMeta: { type: mongoose.Schema.Types.Mixed },
     // Soft delete keeps old orders and carts consistent.
     isActive: { type: Boolean, default: true },
   },
@@ -28,5 +36,8 @@ const productSchema = new mongoose.Schema(
 
 productSchema.index({ isActive: 1, createdAt: -1 });
 productSchema.index({ isActive: 1, price: 1 });
+productSchema.index({ importKey: 1 }, { unique: true, partialFilterExpression: { importKey: { $type: "string" } } });
+productSchema.index({ sku: 1 }, { sparse: true });
+productSchema.index({ gtin: 1 }, { sparse: true });
 
 export const Product = mongoose.models.Product || mongoose.model("Product", productSchema);

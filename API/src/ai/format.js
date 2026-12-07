@@ -36,6 +36,7 @@ export function productData(p, { description = 160, withSpecs = true } = {}) {
     id: String(p._id),
     title: clean(p.title, 120),
     category: clean(p.category, 40),
+    ...(p.brand ? { brand: clean(p.brand, 60) } : {}),
     price: p.price,
     currency: "INR",
     ...stockInfo(p.qty),

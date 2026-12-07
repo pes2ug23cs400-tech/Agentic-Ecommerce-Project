@@ -15,3 +15,6 @@ process.env.GEMINI_MODEL = "gemini-test-model";
 process.env.AI_MAX_INPUT_CHARS = "3000";
 process.env.AI_DAILY_MESSAGE_LIMIT = "6";
 process.env.AI_RATE_PER_10_MIN = "1000";
+process.env.PRODUCT_AGENT_ENABLED = "true";
+process.env.PRODUCT_AGENT_REQUEST_DELAY_MS = "0";
+process.env.PRODUCT_AGENT_ALLOWED_HOSTS = "dummyjson.com,images.supplier.test,supplier.test";

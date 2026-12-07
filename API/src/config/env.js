@@ -45,6 +45,24 @@ const schema = z
     AI_DAILY_MESSAGE_LIMIT: z.coerce.number().int().min(1).max(10000).default(60),
     AI_ACTION_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(5),
     AI_CONVERSATION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    // Product Import Agent
+    PRODUCT_AGENT_ENABLED: z.enum(["true", "false"]).default("false"),
+    PRODUCT_AGENT_SOURCE: z.enum(["dummyjson", "supplier"]).default("dummyjson"),
+    PRODUCT_AGENT_ALLOWED_HOSTS: z.string().default("dummyjson.com"), // comma list; API + image hosts allowed
+    PRODUCT_AGENT_SCHEDULE: z.string().default("0 3 * * *"),
+    PRODUCT_AGENT_MAX_PER_RUN: z.coerce.number().int().min(1).max(500).default(30),
+    PRODUCT_AGENT_MAX_AI_CALLS: z.coerce.number().int().min(0).max(500).default(30),
+    PRODUCT_AGENT_REQUEST_DELAY_MS: z.coerce.number().int().min(0).max(10000).default(300),
+    PRODUCT_AGENT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
+    PRODUCT_AGENT_USD_TO_INR: z.coerce.number().positive().max(1000).default(83),
+    PRODUCT_AGENT_PRICE_MARKUP_PCT: z.coerce.number().min(0).max(500).default(0),
+    PRODUCT_AGENT_DEFAULT_STOCK_CAP: z.coerce.number().int().min(0).max(100000).default(1000),
+    SUPPLIER_FEED_URL: z.string().url().optional(),
+    SUPPLIER_FEED_TOKEN: z.string().optional(),
+    SUPPLIER_FEED_ITEMS_PATH: z.string().default("products"),
+    SUPPLIER_FEED_FIELD_MAP: z.string().optional(), // JSON, see docs
+    SUPPLIER_FEED_CURRENCY: z.enum(["INR", "USD"]).default("INR"),
+    SUPPLIER_FEED_IMAGE_RIGHTS: z.enum(["true", "false"]).default("false"), // you must confirm you may use their images
   })
   .superRefine((v, ctx) => {
     if (v.AI_ASSISTANT_ENABLED === "true" && !v.GEMINI_API_KEY)
@@ -92,6 +110,27 @@ export const env = Object.freeze({
     dailyLimit: e.AI_DAILY_MESSAGE_LIMIT,
     actionTtlMinutes: e.AI_ACTION_TTL_MINUTES,
     conversationDays: e.AI_CONVERSATION_DAYS,
+  },
+  agent: {
+    enabled: e.PRODUCT_AGENT_ENABLED === "true",
+    source: e.PRODUCT_AGENT_SOURCE,
+    allowedHosts: e.PRODUCT_AGENT_ALLOWED_HOSTS.split(",").map((h) => h.trim().toLowerCase()).filter(Boolean),
+    schedule: e.PRODUCT_AGENT_SCHEDULE,
+    maxPerRun: e.PRODUCT_AGENT_MAX_PER_RUN,
+    maxAiCalls: e.PRODUCT_AGENT_MAX_AI_CALLS,
+    requestDelayMs: e.PRODUCT_AGENT_REQUEST_DELAY_MS,
+    maxAttempts: e.PRODUCT_AGENT_MAX_ATTEMPTS,
+    usdToInr: e.PRODUCT_AGENT_USD_TO_INR,
+    markupPct: e.PRODUCT_AGENT_PRICE_MARKUP_PCT,
+    stockCap: e.PRODUCT_AGENT_DEFAULT_STOCK_CAP,
+    supplier: {
+      url: e.SUPPLIER_FEED_URL,
+      token: e.SUPPLIER_FEED_TOKEN,
+      itemsPath: e.SUPPLIER_FEED_ITEMS_PATH,
+      fieldMap: e.SUPPLIER_FEED_FIELD_MAP,
+      currency: e.SUPPLIER_FEED_CURRENCY,
+      imageRights: e.SUPPLIER_FEED_IMAGE_RIGHTS === "true",
+    },
   },
   cookie: {
     secure: isProd,

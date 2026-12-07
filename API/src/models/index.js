@@ -5,3 +5,6 @@ export { Address } from "./Address.js";
 export { Order, ORDER_STATUS } from "./Order.js";
 export { RefreshToken } from "./RefreshToken.js";
 export { Conversation, AiUsage } from "./Conversation.js";
+export { ImportJob } from "../agents/productImport/models/ImportJob.js";
+export { ImportItem } from "../agents/productImport/models/ImportItem.js";
+export { ImportSettings } from "../agents/productImport/models/ImportSettings.js";
